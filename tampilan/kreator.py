@@ -8,10 +8,26 @@ import components as ui
 from utils import esc
 
 ANGGOTA = (
-    ("Athifah Luthfia Hikmah", "4.52.24.3.03"),
-    ("Diaz Purnama Shifa", "4.52.24.3.07"),
-    ("Hana Noor Istiqomah", "4.52.24.3.12"),
-    ("Shintya Bela Yuliyanti", "4.52.24.3.26"),
+    (
+        "Athifah Luthfia Hikmah",
+        "4.52.25.3.03",
+        "Ketua kelompok; koordinasi dan terlibat dalam seluruh proses pengembangan, mulai dari perancangan database, fitur, integrasi, hingga pengujian.",
+    ),
+    (
+        "Hana Noor Istiqomah",
+        "4.52.24.3.12",
+        "Pengembangan dan pengelolaan fitur transaksi, pemesanan, riwayat, serta akun pengguna.",
+    ),
+    (
+        "Diaz Purnama Shifa",
+        "4.52.24.3.07",
+        "Pengembangan dashboard Owner, ringkasan KPI, laporan CSV, dan log aktivitas.",
+    ),
+    (
+        "Shintya Bela Yuliyanti",
+        "4.52.24.3.26",
+        "Pengembangan fitur operasional Admin: pelanggan, rute, tarif, jadwal, dan kursi.",
+    ),
 )
 
 WARNA = (
@@ -152,6 +168,12 @@ CSS_KREATOR = """
     border-radius: 9px;
     padding: 0.24rem 0.55rem;
 }
+.bk-creator-contribution {
+    margin-top: 0.7rem;
+    color: var(--bk-muted);
+    font-size: 0.84rem;
+    line-height: 1.5;
+}
 .bk-creator-tag {
     margin-top: 0.7rem;
     font-size: 0.76rem;
@@ -184,7 +206,10 @@ def _teks_identitas() -> str:
         "Kelas BT-3D - Kelompok 2",
         "",
     ]
-    baris += [f"{i}. {nama} ({nim})" for i, (nama, nim) in enumerate(ANGGOTA, start=1)]
+    baris += [
+        f"{i}. {nama} ({nim})\n   Kontribusi: {kontribusi}"
+        for i, (nama, nim, kontribusi) in enumerate(ANGGOTA, start=1)
+    ]
     baris += ["", f"Mata Kuliah: {MATA_KULIAH}", f"Dosen Pengampu: {DOSEN}"]
     return "\n".join(baris) + "\n"
 
@@ -215,7 +240,7 @@ def render() -> None:
     ui.judul_bagian("Tim Kreator", "Empat anggota kelompok penyusun sistem")
 
     kartu = []
-    for idx, (nama, nim) in enumerate(ANGGOTA):
+    for idx, (nama, nim, kontribusi) in enumerate(ANGGOTA):
         warna = WARNA[idx]
         kartu.append(
             f"""
@@ -226,6 +251,7 @@ def render() -> None:
                 </div>
                 <div class="bk-creator-name">{esc(nama)}</div>
                 <div class="bk-creator-nim">{esc(nim)}</div>
+                <div class="bk-creator-contribution">{esc(kontribusi)}</div>
                 <div class="bk-creator-tag">Anggota Kelompok 2</div>
             </div>
             """

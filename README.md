@@ -21,16 +21,16 @@ dashboard, data simulasi, pytest, dan dokumentasi tersedia. Pemilihan role
 Admin, Pelanggan, dan Owner mengikuti arahan dosen. Catatan: rubrik tertulis
 mencontohkan pemisahan Petugas dan Pengawas; jelaskan perubahan role ini saat
 demo. U15 menunggu URL live berhasil diuji. Kontribusi individual anggota
-masih perlu dikonfirmasi kelompok.
+telah dicantumkan sesuai pembagian tugas kelompok.
 
 ## Anggota kelompok
 
 | Nama | NIM | Kontribusi utama UAS |
 |---|---|---|
-| Athifah Luthfia Hikmah | 4.52.24.3.03 | Belum dikonfirmasi kelompok |
-| Diaz Purnama Shifa | 4.52.24.3.07 | Belum dikonfirmasi kelompok |
-| Hana Noor Istiqomah | 4.52.24.3.12 | Belum dikonfirmasi kelompok |
-| Shintya Bela Yuliyanti | 4.52.24.3.26 | Belum dikonfirmasi kelompok |
+| Athifah Luthfia Hikmah | 4.52.25.3.03 | Ketua kelompok; koordinasi dan terlibat dalam seluruh proses pengembangan, mulai dari perancangan database, fitur, integrasi, hingga pengujian. |
+| Hana Noor Istiqomah | 4.52.24.3.12 | Pengembangan dan pengelolaan fitur transaksi, pemesanan, riwayat, serta akun pengguna. |
+| Diaz Purnama Shifa | 4.52.24.3.07 | Pengembangan dashboard Owner, ringkasan KPI, laporan CSV, dan log aktivitas. |
+| Shintya Bela Yuliyanti | 4.52.24.3.26 | Pengembangan fitur operasional Admin: pelanggan, rute, tarif, jadwal, dan kursi. |
 
 ---
 
