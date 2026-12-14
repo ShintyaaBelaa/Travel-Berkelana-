@@ -15,6 +15,10 @@ erDiagram
     KURSI ||--o{ DETAIL_PEMESANAN : ditempati
     PENGGUNA }o--o| PELANGGAN : tertaut
 
+    COUNTER {
+        string nama PK
+        int nilai
+    }
     PELANGGAN {
         int id_pelanggan PK
         string kode_pelanggan UK
@@ -88,9 +92,11 @@ erDiagram
     }
 ```
 
-`counter` menyimpan nomor urut kode bisnis. Foreign key dan trigger kursi
-ganda dibuat di `database.py`; satu kursi tidak dapat dipesan dua kali pada
-rute, tanggal, dan jam yang sama.
+`counter` tidak memiliki relasi foreign key. Tabel ini menyimpan pasangan
+`nama` (primary key, misalnya prefix kode) dan `nilai` (nomor terakhir) untuk
+menerbitkan kode pelanggan dan pemesanan yang tidak dipakai ulang. Foreign key
+dan trigger kursi ganda dibuat di `database.py`; satu kursi tidak dapat
+dipesan dua kali pada rute, tanggal, dan jam yang sama.
 `log_aktivitas.aktor` menyimpan username sebagai snapshot teks, bukan foreign
 key ke akun.
 
@@ -99,6 +105,7 @@ key ke akun.
 | Tabel | Kolom/batasan penting | Arti |
 |---|---|---|
 | `pengguna` | `username` unik, `password_hash` bcrypt, `role` admin/pemilik/pelanggan, `aktif`, `disetujui` | Akun dan status akses |
+| `counter` | `nama` primary key, `nilai` bilangan urut | Menjaga kode bisnis berurutan dan mencegah kode pemesanan yang dibatalkan dipakai ulang |
 | `pelanggan` | kode unik; pasangan nama + telepon unik | Profil pemesan |
 | `rute` | asal tidak sama dengan tujuan; tarif positif; `aktif` | Rute dan tarif saat ini |
 | `jadwal` | tepat tiga jam bisnis per rute; kode unik; status aktif | Waktu keberangkatan |
