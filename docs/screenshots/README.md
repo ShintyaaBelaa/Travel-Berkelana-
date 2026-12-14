@@ -45,6 +45,6 @@ pemesanan pada aplikasi Travel Berkelana.
 ![Ringkasan pemesanan sebelum konfirmasi](pemesanan-ringkasan.png)
 
 ### Pemesanan berhasil dan nota
-![Pemesanan berhasil dengan nota](pemesanan-berhasil-nota.png)
+![Pemesanan PSN017 berhasil dengan nota lengkap](pemesanan-berhasil-nota.png)
 
 Teks nota lengkap PSN017 tersedia di [nota-pemesanan-PSN017.txt](nota-pemesanan-PSN017.txt).
