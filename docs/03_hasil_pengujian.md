@@ -27,9 +27,11 @@ python -m venv .venv
 
 > **Batas bukti:** skenario di bawah adalah prosedur black-box dan hasil
 > pengujian fungsi/backend otomatis yang tercantum. Pengujian visual manual
-> melalui browser dan pengujian URL live belum dilakukan karena URL live belum
-> tersedia. Status “Belum diuji manual” tidak boleh diganti menjadi “Lulus”
-> tanpa bukti aktual, misalnya tangkapan layar dan hasil uji pada URL publik.
+> melalui browser dan pengujian URL live belum dilakukan. URL yang diberikan
+> kelompok adalah https://travelberkelana.streamlit.app/ tetapi DNS tidak
+> menemukan host saat diperiksa dari lingkungan ini. Status “Belum diuji
+> manual” tidak boleh diganti menjadi “Lulus” tanpa bukti aktual, misalnya
+> tangkapan layar dan hasil uji pada URL publik.
 
 ## Matriks skenario
 
@@ -51,15 +53,15 @@ python -m venv .venv
 | BB14 Periode kosong/pembanding nol | Rentang kosong/pembanding 0 | Pilih tanggal kosong dan hitung perubahan | KPI nol, tanpa pembagian nol/persentase palsu | Lulus otomatis: `tests/test_uas_pytest.py::test_rekap_periode_kosong_mengembalikan_nol` dan `test_pembanding_nol_tidak_mengarang_persentase` |
 | BB15 CSV sama dengan KPI | Ada pemesanan aktif dan batal | Unduh/bentuk ringkasan CSV dan jumlahkan nilai | Nilai CSV, kartu, tabel sama; batal dikecualikan | Lulus otomatis: `tests/test_uas_pytest.py::test_csv_dashboard_menggunakan_nilai_kpi_dan_rekap_yang_sama` |
 | BB16 Seed database baru | Database belum ada | Jalankan aplikasi dengan seed demo | Data simulasi beberapa periode dan transaksi batal tersedia | Lulus otomatis: `tests/test_database.py::UjiDataContoh` dan `tests/test_auth.py::test_mode_demo_membuat_akun_fiktif_berhash_satu_kali` |
-| BB17 Uji browser dan URL live | URL publik sudah ada | Buka incognito, login tiap role, uji transaksi/dashboard/CSV | Tidak ada traceback; alur dan batas akses sesuai | **Belum diuji manual**: deployment dan URL publik belum tersedia |
+| BB17 Uji browser dan URL live | URL yang diberikan: `https://travelberkelana.streamlit.app/` | Buka incognito, login tiap role, uji transaksi/dashboard/CSV | Tidak ada traceback; alur dan batas akses sesuai | **Belum diuji manual**: DNS gagal resolve dari lingkungan pemeriksaan; uji ulang dari jaringan lain |
 
 ## Temuan terkait role
 
 Tes backend memastikan Owner tidak dapat mengubah atau membaca data operasional
 rinci, dan Pelanggan tidak dapat membaca data pelanggan/transaksi orang lain.
-Namun peran Petugas yang terpisah dari Pengawas belum tersedia. Ini adalah
-kekurangan rancangan U04 yang perlu keputusan kelompok dan perubahan role
-sebelum dapat dinyatakan tuntas.
+Role Petugas Loket diganti dengan Pelanggan atas arahan dosen; jelaskan
+pemetaan tersebut saat demo karena contoh U04 di soal menguraikan peran
+operasional dan pengawas secara terpisah.
 
 ## Bukti manual yang masih harus dilengkapi
 
@@ -69,4 +71,5 @@ sebelum dapat dinyatakan tuntas.
    kembali tersedia.
 3. Filter periode dashboard, CSV yang diunduh, serta pencocokan angka.
 4. Instalasi clone bersih dan output pytest pada mesin anggota.
-5. URL live publik dan pengujian incognito untuk semua akun demo.
+5. Uji ulang URL live publik `https://travelberkelana.streamlit.app/` secara
+   incognito untuk semua akun demo; simpan hasil dan tangkapan layar.

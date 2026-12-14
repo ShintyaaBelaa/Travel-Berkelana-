@@ -17,11 +17,12 @@ lapisan pembatas.
 | Baca log aktivitas | Ya | Ya | Tidak | Data audit; bukan pengganti pemisahan tugas |
 | Ganti username/password sendiri | Ya | Ya | Ya | Password diverifikasi dan disimpan sebagai bcrypt |
 
-**Batas terhadap ketentuan UAS:** kelompok memilih mempertahankan Admin sebagai
-gabungan fungsi operasional dan pengawas. Karena itu role Petugas/Pencatat yang
-terpisah belum tersedia; aplikasi belum memenuhi sepenuhnya pemisahan peran
-yang diminta pola U04. Pelanggan adalah pengguna bisnis yang berbeda, tetapi
-tidak menggantikan peran Petugas.
+**Pemetaan role mengikuti arahan dosen:** role Petugas Loket yang sempat
+dirancang diganti dengan Pelanggan. Admin saat ini menangani operasi sekaligus
+koreksi/pengawasan; Pelanggan mencatat pemesanan untuk profilnya sendiri; Owner
+membaca dasbor. Rubrik tertulis U04 memberi contoh pemisahan Petugas dan
+Pengawas, jadi kelompok perlu menjelaskan arahan dosen ini saat demo dan
+memastikan dosen menerima pemetaan Admin/Pelanggan/Owner.
 
 Pelanggan hanya memperoleh data rute, jadwal, dan ketersediaan kursi yang
 diperlukan untuk pemesanan. Backend tidak mengembalikan daftar pelanggan atau

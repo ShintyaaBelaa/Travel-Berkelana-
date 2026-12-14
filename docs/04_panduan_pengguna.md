@@ -51,8 +51,9 @@ Streamlit. Akun hanya dibuat bila database belum memiliki pengguna:
    mengubah role, atau menonaktifkan akun.
 7. Gunakan **Dashboard** dan **Log Aktivitas** untuk memantau operasi.
 
-**Catatan batas peran:** Admin saat ini merangkap pencatatan dan pengawasan.
-Tidak ada role Petugas yang hanya mencatat dan tidak dapat membatalkan.
+**Catatan pemetaan role:** mengikuti arahan dosen, role Pelanggan menggantikan
+Petugas Loket. Admin menangani operasi dan koreksi; Pelanggan membuat dan
+mengelola pesanannya sendiri. Jelaskan alasan dan batas tiap role saat demo.
 
 ## Pelanggan
 
@@ -84,9 +85,11 @@ tanpa seed, setel `database.init_db(seed=False)` dalam skrip pengujian.
 4. Setelah deploy, buka URL dari jendela incognito, uji login Admin, Owner, dan
    Pelanggan, lalu uji pembatasan menu, transaksi, pembatalan, dashboard, dan
    CSV. Catat URL dan bukti aktual di README serta dokumen pengujian.
-5. URL live belum tersedia pada saat dokumen ini disusun; U15 belum dapat
-   dinyatakan lulus. SQLite di hosting gratis dapat bersifat sementara; seed
-   demo memastikan data contoh kembali tersedia saat database baru dibuat.
+5. URL live yang diberikan kelompok: https://travelberkelana.streamlit.app/.
+   Uji URL dari incognito sebelum pengumpulan. URL belum dapat diakses dari
+   lingkungan pemeriksaan ini karena DNS gagal menemukan host. SQLite di
+   hosting gratis dapat bersifat sementara; seed demo memastikan data contoh
+   kembali tersedia saat database baru dibuat.
 
 ## Kendala umum
 

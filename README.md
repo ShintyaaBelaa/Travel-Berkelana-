@@ -6,20 +6,22 @@ pemesanan tiket, memeriksa ketersediaan kursi, mencetak nota, serta mencari dan
 membatalkan transaksi.
 
 Aplikasi memakai **login username + password** dengan role Admin, Owner, dan
-Pelanggan. Admin saat ini merangkap pencatatan transaksi dan pengawasan/koreksi;
-Owner membaca dasbor; Pelanggan memesan tiket untuk dirinya sendiri. Pemisahan
-Petugas dan Pengawas yang diminta pola UAS belum diterapkan. Owner pertama pada
-instalasi normal dibuat memakai kode rahasia konfigurasi.
+Pelanggan. Mengikuti arahan dosen, role Pelanggan menggantikan Petugas Loket
+sebagai role ketiga. Admin mengelola operasi dan koreksi; Owner membaca dasbor;
+Pelanggan memesan dan mengelola pesanannya sendiri. Owner pertama pada instalasi
+normal dibuat memakai kode rahasia konfigurasi.
 
-> **URL aplikasi live:** belum tersedia. Deploy ke Streamlit Community Cloud,
-> uji URL publik, lalu ganti keterangan ini sebelum pengumpulan. Panduan ada di
+> **URL aplikasi live:** https://travelberkelana.streamlit.app/
+> URL sudah diberikan kelompok, tetapi belum berhasil diverifikasi dari
+> lingkungan pemeriksaan ini (DNS tidak menemukan host). Panduan ada di
 > [docs/04_panduan_pengguna.md](docs/04_panduan_pengguna.md#deploy-streamlit-community-cloud).
 
 **Status terhadap soal UAS:** dasar perjalanan, soft-cancel, autentikasi,
-dashboard, data simulasi, pytest, dan dokumentasi tersedia. U04 belum sepenuhnya
-terpenuhi karena belum ada role operasional terpisah dari Admin/Pengawas. U15
-belum terpenuhi sampai URL live tersedia dan diuji. Anggota dan kontribusi
-individual harus diverifikasi kelompok sebelum dikumpulkan.
+dashboard, data simulasi, pytest, dan dokumentasi tersedia. Pemilihan role
+Admin, Pelanggan, dan Owner mengikuti arahan dosen. Catatan: rubrik tertulis
+mencontohkan pemisahan Petugas dan Pengawas; jelaskan perubahan role ini saat
+demo. U15 menunggu URL live berhasil diuji. Kontribusi individual anggota
+masih perlu dikonfirmasi kelompok.
 
 ## Anggota kelompok
 
