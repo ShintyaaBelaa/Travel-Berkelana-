@@ -15,6 +15,7 @@ normal dibuat memakai kode rahasia konfigurasi.
 > URL sudah diberikan kelompok, tetapi belum berhasil diverifikasi dari
 > lingkungan pemeriksaan ini (DNS tidak menemukan host). Panduan ada di
 > [docs/04_panduan_pengguna.md](docs/04_panduan_pengguna.md#deploy-streamlit-community-cloud).
+> Kumpulan screenshot Admin, Owner, dan pemesanan: [docs/screenshots/README.md](docs/screenshots/README.md).
 
 **Status terhadap soal UAS:** dasar perjalanan, soft-cancel, autentikasi,
 dashboard, data simulasi, pytest, dan dokumentasi tersedia. Pemilihan role
