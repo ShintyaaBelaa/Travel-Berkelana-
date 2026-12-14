@@ -126,6 +126,42 @@ def kode_setup_owner() -> str:
         return ""
 
 
+def siapkan_akun_demo() -> bool:
+    """Buat akun simulasi pada instalasi baru bila mode demo diaktifkan."""
+    mode = os.environ.get("BERKELANA_DEMO_MODE")
+    if mode is None:
+        try:
+            mode = str(st.secrets["BERKELANA_DEMO_MODE"])
+        except (KeyError, FileNotFoundError, AttributeError):
+            mode = ""
+    if mode.strip() != "1":
+        return False
+    with db.koneksi() as conn:
+        conn.execute("BEGIN IMMEDIATE")
+        if conn.execute("SELECT 1 FROM pengguna LIMIT 1").fetchone():
+            return False
+        pelanggan = conn.execute(
+            "SELECT id_pelanggan FROM pelanggan WHERE kode_pelanggan = 'P001'"
+        ).fetchone()
+        if pelanggan is None:
+            raise db.KesalahanBisnis(
+                "Data simulasi P001 tidak ditemukan; seed perjalanan belum siap."
+            )
+        akun_demo = (
+            ("owner_demo", "DemoOwner2026!", "pemilik", None),
+            ("admin_demo", "DemoAdmin2026!", "admin", None),
+            ("pelanggan_demo", "DemoCustomer2026!", "pelanggan", pelanggan["id_pelanggan"]),
+        )
+        for username, password, role, id_pelanggan in akun_demo:
+            conn.execute(
+                "INSERT INTO pengguna "
+                "(username, password_hash, role, aktif, disetujui, id_pelanggan) "
+                "VALUES (?, ?, ?, 1, 1, ?)",
+                (username, hash_password(password), role, id_pelanggan),
+            )
+        return True
+
+
 def buat_owner_awal(
     kode: str, username: str, password: str
 ) -> dict[str, Any]:

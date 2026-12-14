@@ -44,6 +44,7 @@ def _siapkan_aplikasi() -> bool:
     return True
 
 _siapkan_aplikasi()
+auth.siapkan_akun_demo()
 
 ui.terapkan_css()
 
@@ -87,7 +88,8 @@ with st.sidebar:
     )
 
     if auth.role_sekarang() == "admin":
-        ringkas = db.ringkasan_dashboard()
+        with db.konteks_otorisasi("admin", auth.id_pengguna_sekarang()):
+            ringkas = db.ringkasan_dashboard()
         ringkasan_sidebar = (
             f"<b>{ringkas['total_pemesanan']} pemesanan aktif</b><br>"
             f"{ringkas['total_tiket']} tiket · {ringkas['rute_aktif']} rute aktif<br>"

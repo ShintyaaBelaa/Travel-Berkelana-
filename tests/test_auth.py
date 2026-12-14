@@ -78,6 +78,34 @@ class UjiHashing(unittest.TestCase):
 
 
 class UjiPengguna(BasisUji):
+    def test_mode_demo_membuat_akun_fiktif_berhash_satu_kali(self) -> None:
+        db.tambah_pelanggan("Pelanggan Demo", "081200000010")
+        pelanggan_id = db.daftar_pelanggan()[-1]["id_pelanggan"]
+        with db.koneksi() as conn:
+            conn.execute(
+                "UPDATE pelanggan SET kode_pelanggan = 'P001' WHERE id_pelanggan = ?",
+                (pelanggan_id,),
+            )
+        mode_asli = os.environ.get("BERKELANA_DEMO_MODE")
+        os.environ["BERKELANA_DEMO_MODE"] = "1"
+        try:
+            self.assertTrue(auth.siapkan_akun_demo())
+            self.assertFalse(auth.siapkan_akun_demo())
+            for username, password, role in (
+                ("owner_demo", "DemoOwner2026!", "pemilik"),
+                ("admin_demo", "DemoAdmin2026!", "admin"),
+                ("pelanggan_demo", "DemoCustomer2026!", "pelanggan"),
+            ):
+                akun = db.cari_pengguna(username)
+                self.assertEqual(akun["role"], role)
+                self.assertNotEqual(akun["password_hash"], password)
+                self.assertTrue(auth.verify_password(password, akun["password_hash"]))
+        finally:
+            if mode_asli is None:
+                os.environ.pop("BERKELANA_DEMO_MODE", None)
+            else:
+                os.environ["BERKELANA_DEMO_MODE"] = mode_asli
+
     def test_setup_owner_lalu_admin_awal_hanya_sekali(self) -> None:
         owner = db.buat_owner_awal("owner", auth.hash_password("rahasia123"))
         with db.konteks_otorisasi("pemilik", owner["id_user"]):
