@@ -1,7 +1,7 @@
 # Bukti Screenshot Aplikasi
 
-Screenshot ini mendokumentasikan fitur Admin, Owner, dan proses pemesanan pada
-aplikasi Travel Berkelana.
+Screenshot ini mendokumentasikan fitur Admin, Owner, Pelanggan, dan proses
+pemesanan pada aplikasi Travel Berkelana.
 
 ## Admin
 
@@ -30,6 +30,14 @@ aplikasi Travel Berkelana.
 
 ### Ringkasan rute dan prioritas tindak lanjut
 ![Ringkasan rute dan prioritas Owner](owner-dashboard-rute.png)
+
+## Pelanggan
+
+### Riwayat pemesanan
+![Riwayat pemesanan Pelanggan](pelanggan-riwayat-pemesanan.png)
+
+### Pembatalan berhasil
+![Pembatalan pemesanan Pelanggan berhasil](pelanggan-pembatalan-berhasil.png)
 
 ## Pemesanan
 
