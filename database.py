@@ -69,6 +69,21 @@ def _wajib_pengguna_sesi(id_user: int) -> None:
         raise KesalahanBisnis("Akses ditolak: hanya pemilik akun yang dapat melakukan tindakan ini.")
 
 
+def _wajib_pelanggan_milik_sesi(
+    conn: sqlite3.Connection, id_pelanggan: int
+) -> None:
+    aktor = _wajib_role("admin", "pelanggan")
+    if aktor[0] == "admin":
+        return
+    pemilik = conn.execute(
+        "SELECT id_pelanggan FROM pengguna WHERE id_user = ? "
+        "AND role = 'pelanggan' AND aktif = 1 AND disetujui = 1",
+        (aktor[1],),
+    ).fetchone()
+    if not pemilik or pemilik["id_pelanggan"] != id_pelanggan:
+        raise KesalahanBisnis("Akses ditolak: data ini bukan milik akun Anda.")
+
+
 def _perlu_role(*role_diizinkan: str) -> Callable[[_F], _F]:
     def dekorator(fungsi: _F) -> _F:
         @wraps(fungsi)
@@ -912,12 +927,19 @@ def daftar_pelanggan_mandiri(
         )
 
 
+@_perlu_role("admin")
 def daftar_pengguna() -> list[dict[str, Any]]:
     with koneksi() as conn:
         rows = conn.execute(
             "SELECT * FROM pengguna ORDER BY username COLLATE NOCASE"
         ).fetchall()
         return [dict(row) for row in rows]
+
+
+def ada_pengguna() -> bool:
+    """Periksa keberadaan akun tanpa mengungkapkan daftar atau kredensialnya."""
+    with koneksi() as conn:
+        return conn.execute("SELECT 1 FROM pengguna LIMIT 1").fetchone() is not None
 
 
 def ada_admin() -> bool:
@@ -1372,6 +1394,7 @@ def hapus_pelanggan(id_pelanggan: int) -> None:
         )
 
 
+@_perlu_role("admin")
 def daftar_pelanggan(cari: str = "") -> list[dict[str, Any]]:
     with koneksi() as conn:
         where = ""
@@ -1402,8 +1425,10 @@ def daftar_pelanggan(cari: str = "") -> list[dict[str, Any]]:
         return [dict(r) for r in rows]
 
 
+@_perlu_role("admin", "pelanggan")
 def ambil_pelanggan(id_pelanggan: int) -> dict[str, Any] | None:
     with koneksi() as conn:
+        _wajib_pelanggan_milik_sesi(conn, id_pelanggan)
         return _dict(
             conn.execute(
                 """
@@ -1594,7 +1619,9 @@ def hapus_rute(id_rute: int) -> None:
         )
 
 
+@_perlu_role("admin", "pelanggan")
 def daftar_rute(cari: str = "", hanya_aktif: bool = False) -> list[dict[str, Any]]:
+    aktor = _wajib_role("admin", "pelanggan")
     with koneksi() as conn:
         kondisi: list[str] = []
         params: list[Any] = []
@@ -1628,9 +1655,21 @@ def daftar_rute(cari: str = "", hanya_aktif: bool = False) -> list[dict[str, Any
             """,
             params,
         ).fetchall()
-        return [dict(r) for r in rows]
+        data = [dict(r) for r in rows]
+        if aktor[0] == "pelanggan":
+            kolom_publik = (
+                "id_rute",
+                "kode_rute",
+                "kota_asal",
+                "kota_tujuan",
+                "harga_tiket",
+                "aktif",
+            )
+            return [{k: row[k] for k in kolom_publik} for row in data]
+        return data
 
 
+@_perlu_role("admin", "pelanggan")
 def ambil_rute(id_rute: int) -> dict[str, Any] | None:
     with koneksi() as conn:
         return _dict(
@@ -1645,6 +1684,7 @@ def ambil_rute(id_rute: int) -> dict[str, Any] | None:
 # ---------------------------------------------------------------------------
 
 
+@_perlu_role("admin", "pelanggan")
 def daftar_jadwal(
     id_rute: int | None = None,
     hanya_aktif: bool = False,
@@ -1681,6 +1721,7 @@ def daftar_jadwal(
         return [dict(r) for r in rows]
 
 
+@_perlu_role("admin", "pelanggan")
 def ambil_jadwal(id_jadwal: int) -> dict[str, Any] | None:
     with koneksi() as conn:
         return _dict(
@@ -1876,7 +1917,9 @@ def _kunci_urut_kursi(nomor: str) -> tuple[int, str]:
     return (int(angka.group(1)) if angka else 9999, (nomor or "").upper())
 
 
+@_perlu_role("admin", "pelanggan")
 def daftar_kursi(hanya_aktif: bool = False) -> list[dict[str, Any]]:
+    aktor = _wajib_role("admin", "pelanggan")
     with koneksi() as conn:
         where = "WHERE k.status_aktif = 1" if hanya_aktif else ""
         rows = conn.execute(
@@ -1895,9 +1938,14 @@ def daftar_kursi(hanya_aktif: bool = False) -> list[dict[str, Any]]:
             """
         ).fetchall()
         data = [dict(r) for r in rows]
-        return sorted(data, key=lambda x: _kunci_urut_kursi(x["nomor_kursi"]))
+        data = sorted(data, key=lambda x: _kunci_urut_kursi(x["nomor_kursi"]))
+        if aktor[0] == "pelanggan":
+            kolom_publik = ("id_kursi", "nomor_kursi", "status_aktif")
+            return [{k: row[k] for k in kolom_publik} for row in data]
+        return data
 
 
+@_perlu_role("admin", "pelanggan")
 def kursi_terpakai(
     id_rute: int, tanggal: date | str, jam: time | str
 ) -> list[dict[str, Any]]:
@@ -1906,11 +1954,10 @@ def kursi_terpakai(
     with koneksi() as conn:
         rows = conn.execute(
             """
-            SELECT k.id_kursi, k.nomor_kursi, p.kode_pemesanan, pl.nama_pelanggan
+            SELECT k.id_kursi, k.nomor_kursi
             FROM detail_pemesanan dp
             JOIN pemesanan p ON p.id_pemesanan = dp.id_pemesanan
             JOIN kursi k ON k.id_kursi = dp.id_kursi
-            JOIN pelanggan pl ON pl.id_pelanggan = p.id_pelanggan
             WHERE p.id_rute = ? AND p.tanggal_keberangkatan = ?
               AND p.jam_keberangkatan = ? AND p.status_pemesanan = 'aktif'
             """,
@@ -2166,10 +2213,24 @@ def _ambil_detail_pemesanan(
     return data
 
 
+@_perlu_role("admin", "pelanggan")
 def ambil_pemesanan(
     id_pemesanan: int, id_pelanggan: int | None = None
 ) -> dict[str, Any]:
     with koneksi() as conn:
+        aktor = _wajib_role("admin", "pelanggan")
+        if aktor[0] == "pelanggan":
+            pemilik_sesi = conn.execute(
+                "SELECT id_pelanggan FROM pengguna WHERE id_user = ? "
+                "AND role = 'pelanggan' AND aktif = 1 AND disetujui = 1",
+                (aktor[1],),
+            ).fetchone()
+            if not pemilik_sesi or (
+                id_pelanggan is not None
+                and id_pelanggan != pemilik_sesi["id_pelanggan"]
+            ):
+                raise KesalahanBisnis("Akses ditolak: sesi Pelanggan tidak valid.")
+            id_pelanggan = pemilik_sesi["id_pelanggan"]
         if id_pelanggan is not None:
             owned = conn.execute(
                 "SELECT 1 FROM pemesanan WHERE id_pemesanan = ? AND id_pelanggan = ?",
@@ -2180,6 +2241,7 @@ def ambil_pemesanan(
         return _ambil_detail_pemesanan(conn, id_pemesanan)
 
 
+@_perlu_role("admin", "pelanggan")
 def daftar_pemesanan(
     cari: str = "",
     id_rute: int | None = None,
@@ -2189,8 +2251,22 @@ def daftar_pemesanan(
     batas: int | None = None,
     id_pelanggan: int | None = None,
 ) -> list[dict[str, Any]]:
+    aktor = _wajib_role("admin", "pelanggan")
     kondisi: list[str] = []
     params: list[Any] = []
+    if aktor[0] == "pelanggan":
+        with koneksi() as conn:
+            pemilik_sesi = conn.execute(
+                "SELECT id_pelanggan FROM pengguna WHERE id_user = ? "
+                "AND role = 'pelanggan' AND aktif = 1 AND disetujui = 1",
+                (aktor[1],),
+            ).fetchone()
+        if not pemilik_sesi or (
+            id_pelanggan is not None
+            and id_pelanggan != pemilik_sesi["id_pelanggan"]
+        ):
+            raise KesalahanBisnis("Akses ditolak: sesi Pelanggan tidak valid.")
+        id_pelanggan = pemilik_sesi["id_pelanggan"]
 
     if cari.strip():
         pola = f"%{cari.strip()}%"
@@ -2367,6 +2443,7 @@ def batalkan_pemesanan(
 # ---------------------------------------------------------------------------
 
 
+@_perlu_role("admin", "pemilik")
 def ringkasan_dashboard() -> dict[str, Any]:
     with koneksi() as conn:
         def scalar(query: str, params: Iterable[Any] = ()) -> int:
@@ -2443,6 +2520,7 @@ def ringkasan_dashboard() -> dict[str, Any]:
         }
 
 
+@_perlu_role("admin", "pemilik")
 def ringkasan_periode(tanggal_dari: date, tanggal_sampai: date) -> dict[str, Any]:
     """Hitung KPI transaksi aktif untuk rentang tanggal dibuatnya transaksi."""
     if tanggal_sampai < tanggal_dari:
@@ -2490,6 +2568,7 @@ def ringkasan_periode(tanggal_dari: date, tanggal_sampai: date) -> dict[str, Any
         }
 
 
+@_perlu_role("admin", "pemilik")
 def prioritas_keberangkatan(hari: int = 7, limit: int = 5) -> list[dict[str, Any]]:
     """Daftar seluruh jadwal aktif dekat, termasuk yang belum memiliki pesanan."""
     hari_ini = date.today().isoformat()
@@ -2540,6 +2619,7 @@ def prioritas_keberangkatan(hari: int = 7, limit: int = 5) -> list[dict[str, Any
         return prioritas
 
 
+@_perlu_role("admin")
 def rute_terpopuler(limit: int = 5) -> list[dict[str, Any]]:
     with koneksi() as conn:
         rows = conn.execute(
@@ -2560,6 +2640,7 @@ def rute_terpopuler(limit: int = 5) -> list[dict[str, Any]]:
         return [dict(r) for r in rows]
 
 
+@_perlu_role("admin")
 def keberangkatan_mendatang(limit: int = 6) -> list[dict[str, Any]]:
     with koneksi() as conn:
         rows = conn.execute(
@@ -2584,6 +2665,7 @@ def keberangkatan_mendatang(limit: int = 6) -> list[dict[str, Any]]:
         return [dict(r) for r in rows]
 
 
+@_perlu_role("admin")
 def pemesanan_terbaru(limit: int = 6) -> list[dict[str, Any]]:
     with koneksi() as conn:
         rows = conn.execute(
@@ -2619,6 +2701,7 @@ def pemesanan_terbaru(limit: int = 6) -> list[dict[str, Any]]:
         return data
 
 
+@_perlu_role("admin")
 def pendapatan_per_tanggal(limit: int = 10) -> list[dict[str, Any]]:
     with koneksi() as conn:
         rows = conn.execute(
@@ -2637,6 +2720,7 @@ def pendapatan_per_tanggal(limit: int = 10) -> list[dict[str, Any]]:
         return [dict(r) for r in reversed(rows)]
 
 
+@_perlu_role("admin")
 def jadwal_padat(limit: int = 5) -> list[dict[str, Any]]:
     """Jadwal dengan okupansi kursi tertinggi (kursi aktif dipakai sebagai basis)."""
     with koneksi() as conn:
@@ -2672,6 +2756,7 @@ def jadwal_padat(limit: int = 5) -> list[dict[str, Any]]:
         return hasil
 
 
+@_perlu_role("admin", "pemilik")
 def daftar_log(
     cari: str = "", entitas: str | None = None, batas: int = 200
 ) -> list[dict[str, Any]]:

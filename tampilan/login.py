@@ -169,8 +169,7 @@ def render() -> None:
         with brand:
             _panel_brand()
         with formulir:
-            pengguna = db.daftar_pengguna()
-            if not pengguna:
+            if not db.ada_pengguna():
                 st.markdown(
                     '<div class="bk-auth-hint">'
                     '<span class="bk-auth-hint-icon">i</span>'

@@ -27,9 +27,18 @@ def data_uji(tmp_path, monkeypatch):
 
     with db.konteks_otorisasi("admin", id_admin):
         pelanggan = db.tambah_pelanggan("Pelanggan Uji", "081200000001")
+        pelanggan_lain = db.tambah_pelanggan("Pelanggan Lain", "081200000002")
         rute = db.tambah_rute("Semarang", "Solo", 75_000)
+        akun_pelanggan = db.daftar_pelanggan_mandiri(
+            "pelanggan_uji", "hash-uji", "Pelanggan Uji", "081200000001"
+        )
+        db.setujui_pengguna(akun_pelanggan["id_user"], aktor="admin_uji")
+        owner = db.buat_pengguna("owner_uji", "hash-uji", "pemilik")
         yield {
             "pelanggan": pelanggan,
+            "pelanggan_lain": pelanggan_lain,
+            "akun_pelanggan": akun_pelanggan,
+            "owner": owner,
             "rute": rute,
             "id_admin": id_admin,
         }
@@ -214,3 +223,55 @@ def test_csv_dashboard_menggunakan_nilai_kpi_dan_rekap_yang_sama(data_uji):
     assert row_kondisi["Nilai"] == ringkasan["total_pendapatan"] == 150_000
     assert row_rute["Nilai"] == periode["rute"][0]["jumlah_transaksi"]
     assert row_prioritas["Nilai"] == prioritas[0]["kursi_kosong"]
+
+
+def test_owner_hanya_mengakses_ringkasan_dan_bukan_data_operasional(data_uji):
+    with db.konteks_otorisasi("pemilik", data_uji["owner"]["id_user"]):
+        assert db.ringkasan_dashboard()["total_pelanggan"] == 2
+        assert db.ringkasan_periode(date.today(), date.today())["jumlah_transaksi"] == 0
+        for baca_detail in (
+            db.daftar_pelanggan,
+            db.daftar_rute,
+            db.daftar_pemesanan,
+            db.rute_terpopuler,
+        ):
+            with pytest.raises(db.KesalahanBisnis, match="Akses ditolak"):
+                baca_detail()
+
+
+def test_pelanggan_hanya_membaca_profil_dan_pemesanan_sendiri(data_uji):
+    akun = data_uji["akun_pelanggan"]
+    id_sendiri = data_uji["pelanggan"]["id_pelanggan"]
+    id_lain = data_uji["pelanggan_lain"]["id_pelanggan"]
+    with db.konteks_otorisasi("pelanggan", akun["id_user"]):
+        assert db.ambil_pelanggan(id_sendiri)["id_pelanggan"] == id_sendiri
+        assert "total_pendapatan" not in db.daftar_rute()[0]
+        assert "total_pemakaian" not in db.daftar_kursi()[0]
+        with pytest.raises(db.KesalahanBisnis, match="bukan milik akun"):
+            db.ambil_pelanggan(id_lain)
+        with pytest.raises(db.KesalahanBisnis, match="Akses ditolak"):
+            db.daftar_pelanggan()
+
+        tanggal = date.today() + timedelta(days=5)
+        kursi = next(
+            k["id_kursi"] for k in db.daftar_kursi()
+            if k["nomor_kursi"] == "K1"
+        )
+        milik_sendiri = db.buat_pemesanan(
+            id_sendiri,
+            data_uji["rute"]["id_rute"],
+            tanggal,
+            time(7, 0),
+            [kursi],
+            aktor="pelanggan_uji",
+            id_user=akun["id_user"],
+        )
+        assert [p["id_pemesanan"] for p in db.daftar_pemesanan()] == [
+            milik_sendiri["id_pemesanan"]
+        ]
+        with pytest.raises(db.KesalahanBisnis, match="sesi Pelanggan tidak valid"):
+            db.daftar_pemesanan(id_pelanggan=id_lain)
+        with pytest.raises(db.KesalahanBisnis, match="sesi Pelanggan tidak valid"):
+            db.ambil_pemesanan(
+                milik_sendiri["id_pemesanan"], id_pelanggan=id_lain
+            )

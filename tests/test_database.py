@@ -700,14 +700,15 @@ class UjiDataContoh(unittest.TestCase):
             if berkas.exists():
                 berkas.unlink()
         db.init_db(seed=True)
-        ringkasan = db.ringkasan_dashboard()
+        with db.konteks_otorisasi("admin", None):
+            ringkasan = db.ringkasan_dashboard()
+            transaksi = db.daftar_pemesanan()
         self.assertEqual(ringkasan["total_pelanggan"], 6)
         self.assertEqual(ringkasan["total_rute"], 5)
         self.assertEqual(ringkasan["total_jadwal"], 15)
         self.assertEqual(ringkasan["total_kursi"], 8)
         self.assertEqual(ringkasan["total_pemesanan"], 12)
         self.assertGreater(ringkasan["total_pendapatan"], 0)
-        transaksi = db.daftar_pemesanan()
         self.assertEqual(len(transaksi), 14)
         self.assertEqual(
             sum(row["status_pemesanan"] == "batal" for row in transaksi), 2
@@ -726,8 +727,9 @@ class UjiDataContoh(unittest.TestCase):
                 berkas.unlink()
         db.init_db(seed=False)
         db.init_db(seed=True)
-        self.assertEqual(len(db.daftar_pelanggan()), 6)
-        self.assertEqual(len(db.daftar_pemesanan()), 14)
+        with db.konteks_otorisasi("admin", None):
+            self.assertEqual(len(db.daftar_pelanggan()), 6)
+            self.assertEqual(len(db.daftar_pemesanan()), 14)
 
 
 if __name__ == "__main__":
