@@ -1,0 +1,32 @@
+================================================
+            BERKELANA TRAVEL
+      Sistem Administrasi Perjalanan
+================================================
+Kode Pemesanan : PSN017
+Dibuat         : 14 Des 2026 09:29
+Status         : AKTIF
+------------------------------------------------
+PELANGGAN
+Nama           : Andi Pratama
+Kode           : P001
+Telepon        : 081234567890
+------------------------------------------------
+PERJALANAN
+Rute           : Semarang -> Yogyakarta
+Kode Jadwal    : SY002
+Kode Rute      : SY
+Tanggal        : Senin, 14 Desember 2026
+Jam            : 12:00 WIB
+Kursi          : K2
+------------------------------------------------
+RINCIAN BIAYA
+Harga per tiket: Rp85.000
+Jumlah tiket   : 1 tiket
+Total bayar    : Rp85.000
+================================================
+Pembayaran dilakukan di loket.
+Simpan nota ini sebagai bukti pemesanan.
+Pelanggan hanya dapat membatalkan sebelum waktu keberangkatan.
+
+Terima kasih telah memilih Berkelana Travel.
+================================================
