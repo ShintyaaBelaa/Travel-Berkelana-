@@ -2,6 +2,18 @@
 __pycache__/
 .pytest_cache/
 *.pyc
+.env
+.env.*
+!.env.example
+
+# Temporary and local editor files
+*.tmp
+*.bak
+.DS_Store
+.vscode/
+.idea/
+
+# Local SQLite data (demo data is generated from code)
 berkelana.db
 berkelana.db-wal
 berkelana.db-shm

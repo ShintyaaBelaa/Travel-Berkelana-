@@ -6,9 +6,29 @@ pemesanan tiket, memeriksa ketersediaan kursi, mencetak nota, serta mencari dan
 membatalkan transaksi.
 
 Aplikasi memakai **login username + password** dengan role Admin, Owner, dan
-Pelanggan. Pada database baru, Owner pertama dibuat memakai kode rahasia dari
-konfigurasi; Owner kemudian membuat Admin pertama. Pendaftaran Pelanggan harus
-disetujui Admin sebelum akun dapat login.
+Pelanggan. Admin saat ini merangkap pencatatan transaksi dan pengawasan/koreksi;
+Owner membaca dasbor; Pelanggan memesan tiket untuk dirinya sendiri. Pemisahan
+Petugas dan Pengawas yang diminta pola UAS belum diterapkan. Owner pertama pada
+instalasi normal dibuat memakai kode rahasia konfigurasi.
+
+> **URL aplikasi live:** belum tersedia. Deploy ke Streamlit Community Cloud,
+> uji URL publik, lalu ganti keterangan ini sebelum pengumpulan. Panduan ada di
+> [docs/04_panduan_pengguna.md](docs/04_panduan_pengguna.md#deploy-streamlit-community-cloud).
+
+**Status terhadap soal UAS:** dasar perjalanan, soft-cancel, autentikasi,
+dashboard, data simulasi, pytest, dan dokumentasi tersedia. U04 belum sepenuhnya
+terpenuhi karena belum ada role operasional terpisah dari Admin/Pengawas. U15
+belum terpenuhi sampai URL live tersedia dan diuji. Anggota dan kontribusi
+individual harus diverifikasi kelompok sebelum dikumpulkan.
+
+## Anggota kelompok
+
+| Nama | NIM | Kontribusi utama UAS |
+|---|---|---|
+| Athifah Luthfia Hikmah | 4.52.24.3.03 | Belum dikonfirmasi kelompok |
+| Diaz Purnama Shifa | 4.52.24.3.07 | Belum dikonfirmasi kelompok |
+| Hana Noor Istiqomah | 4.52.24.3.12 | Belum dikonfirmasi kelompok |
+| Shintya Bela Yuliyanti | 4.52.24.3.26 | Belum dikonfirmasi kelompok |
 
 ---
 
@@ -29,12 +49,24 @@ disetujui Admin sebelum akun dapat login.
 
 ### Hak akses
 
-- **Admin** mengelola data operasional, akun, persetujuan, transaksi, dan log.
+- **Admin (operasional + pengawas)** mengelola data operasional, akun,
+  persetujuan, transaksi, dan log. Hak pencatatan dan pembatalan belum dipisah
+  ke dua role.
 - **Owner** melihat dashboard ringkasan, mengunduh CSV ringkasan, serta membaca/
   mengunduh log. Owner tidak melihat riwayat transaksi terperinci.
 - **Pelanggan** mendaftar mandiri, lalu login setelah disetujui Admin; Pelanggan
   hanya dapat memesan dan melihat transaksi/notanya sendiri.
 - Pelanggan hanya dapat membatalkan pemesanannya sebelum waktu keberangkatan.
+
+Untuk kebutuhan demo lokal, mode data simulasi menyediakan akun berikut. Akun
+ini hanya dibuat saat database belum mempunyai pengguna dan
+`BERKELANA_DEMO_MODE=1`; jangan aktifkan mode ini pada database berisi data nyata.
+
+| Role | Username | Password simulasi |
+|---|---|---|
+| Owner | `owner_demo` | `DemoOwner2026!` |
+| Admin | `admin_demo` | `DemoAdmin2026!` |
+| Pelanggan | `pelanggan_demo` | `DemoCustomer2026!` |
 
 ### Yang sengaja tidak dibuat (sesuai ruang lingkup)
 
@@ -49,10 +81,14 @@ disetujui Admin sebelum akun dapat login.
 
 ## 🚀 Cara Menjalankan
 
+**Versi:** Python 3.12; dependencies dipasang dari `requirements.txt` (verifikasi
+terakhir dengan Streamlit 1.68.0 dan pytest 9.2.0).
+
 ### 1. Masuk ke folder proyek
 
-```powershell
-cd "C:\Users\ASUS\Downloads\New folder\berkelana_travel"
+```bash
+git clone https://github.com/ShintyaaBelaa/Travel-Berkelana-.git
+cd Travel-Berkelana-
 ```
 
 ### 2. Buat virtual environment (opsional, disarankan)
@@ -79,7 +115,7 @@ Browser akan terbuka otomatis pada alamat `http://localhost:8501`.
 > Jika PowerShell menolak aktivasi virtual environment, jalankan
 > `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` lalu ulangi aktivasi.
 
-### 5. Konfigurasi secret Owner dan masuk
+### 5. Konfigurasi Owner atau akun demo
 
 Untuk deployment publik, atur secret yang kuat di konfigurasi deployment
 sebelum menjalankan aplikasi. Jangan simpan secret di source control.
@@ -96,6 +132,18 @@ Admin menyetujuinya.
 Password minimal 8 karakter dan disimpan sebagai hash bcrypt, tidak pernah
 dalam bentuk teks biasa. Admin menyetujui akun Pelanggan melalui menu
 **Kelola Pengguna**.
+
+Untuk menyiapkan akun demo pada database baru di komputer lokal, setel
+`BERKELANA_DEMO_MODE=1` sebelum menjalankan aplikasi. Pada Streamlit Community
+Cloud, tambahkan ke **Settings → Secrets**:
+
+```toml
+BERKELANA_DEMO_MODE = "1"
+```
+
+Mode demo menyiapkan akun simulasi hanya jika belum ada akun dan tersedia
+profil simulasi `P001`. Akun demo yang dibuat tidak mengubah akun database
+yang sudah ada.
 
 ### Data contoh
 
@@ -125,6 +173,11 @@ Untuk memulai dari database kosong:
 2. Hapus `berkelana.db`, `berkelana.db-wal`, dan `berkelana.db-shm` (jika ada).
 3. Jalankan `streamlit run app.py` kembali.
 
+Alternatif menginisialisasi ulang database secara terprogram adalah
+`python -c "import database; database.init_db(seed=True)"`. Data simulasi
+dibuat otomatis ketika database baru dibuka. Tidak ada data pelanggan atau
+transaksi riil yang disertakan.
+
 Database kosong tetap berisi 8 kursi awal K1–K8 dan counter kode. Pelanggan,
 rute, dan transaksi dapat ditambahkan melalui aplikasi.
 
@@ -132,14 +185,22 @@ rute, dan transaksi dapat ditambahkan melalui aplikasi.
 
 ## 🧪 Menjalankan Pengujian
 
-Pengujian aturan bisnis menggunakan `unittest` dan database sementara, sehingga
-tidak mengubah data aplikasi:
+Pengujian menggunakan `pytest` dan `unittest` pada database sementara,
+sehingga tidak mengubah data aplikasi:
+
+```bash
+python -m pytest -q
+```
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
-Cakupan pengujian:
+Hasil terakhir di lingkungan bersih: **97 passed**. Daftar skenario dan cakupan
+ada di [docs/03_hasil_pengujian.md](docs/03_hasil_pengujian.md). Pengujian
+aplikasi live belum dapat diklaim sebelum URL live tersedia.
+
+Cakupan pengujian antara lain:
 
 - Pelanggan ganda dan validasi nomor telepon
 - Validasi rute (kota asal ≠ tujuan, tarif > 0, rute ganda ditolak)
@@ -198,8 +259,10 @@ berkelana_travel/
 │   ├── pengguna.py         # Pengelolaan akun pengguna
 │   └── kreator.py          # Identitas tim kreator
 ├── tests/
-│   ├── test_database.py    # 34 pengujian aturan bisnis
-│   └── test_auth.py        # 22 pengujian autentikasi & pengguna
+│   ├── test_database.py    # Aturan bisnis dan transaksi
+│   ├── test_auth.py        # Autentikasi dan pengelolaan pengguna
+│   └── test_uas_pytest.py  # Otorisasi, isolasi data, rekap, CSV, pembanding
+├── docs/                   # ERD, rancangan hak akses/KPI, pengujian, panduan
 ├── .streamlit/
 │   └── config.toml         # Tema warna aplikasi
 ├── requirements.txt
@@ -379,3 +442,20 @@ tetap ada, tetapi kursi kembali tersedia.
 - Semua data tersimpan di `berkelana.db` pada folder proyek.
 - Pembayaran, refund, dan pengiriman tiket dilakukan di luar sistem.
 - Nota tersedia sebagai file teks yang dapat diunduh dan dicetak.
+
+## 📚 Dokumen UAS
+
+- [ERD dan kamus data](docs/01_erd_dan_kamus_data.md)
+- [Rancangan akses dan dasbor](docs/02_rancangan_akses_dan_dasbor.md)
+- [Skenario dan hasil pengujian](docs/03_hasil_pengujian.md)
+- [Panduan pengguna dan deployment](docs/04_panduan_pengguna.md)
+
+## Sumber dan Alat Bantu
+
+- Dokumentasi resmi Python, SQLite, Streamlit, pandas, bcrypt, dan pytest.
+- Bahan ajar Pemrograman Bisnis dan Perancangan Sistem Administrasi
+  (Pertemuan 9–14) sebagai acuan konsep.
+- ChatGPT digunakan untuk meninjau kesesuaian terhadap soal, memperketat
+  pemeriksaan akses baca di backend, menambah tes isolasi data, dan menyusun
+  dokumentasi. Kelompok wajib meninjau perubahan dan memastikan seluruh anggota
+  memahami kode sebelum demo.
